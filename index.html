@@ -315,6 +315,27 @@ main {
   cursor: pointer;
 }
 .metric-toggle button[aria-pressed="true"] { background: var(--chip-hover); color: var(--ink); font-weight: 500; }
+.roundup-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  cursor: pointer;
+}
+.roundup-toggle input { accent-color: var(--crimson); width: 16px; height: 16px; margin: 0; }
+.roundup-toggle[hidden] { display: none; }
+.roundup-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 0 6px;
+}
+.related-wrap .roundup-toggle { margin-top: -4px; }
 .bars { list-style: none; margin: 0; padding: 0; }
 .bar-row {
   display: block;
@@ -654,6 +675,7 @@ main > *, .video > div { min-width: 0; }
       <button type="button" data-metric="views" aria-pressed="true">Views</button>
       <button type="button" data-metric="videos" aria-pressed="false">Videos</button>
     </div>
+    <label class="roundup-toggle" id="roundup-toggle"><input type="checkbox" data-roundups> <span></span></label>
     <ol class="bars" id="bars"></ol>
   </aside>
 
@@ -685,7 +707,10 @@ main > *, .video > div { min-width: 0; }
       <p class="hint" id="coverage-hint"></p>
       <div id="coverage-chart"></div>
     </section>
-    <section aria-label="Related" class="related" id="related"></section>
+    <div class="related-wrap">
+      <label class="roundup-toggle" id="profile-roundup-toggle"><input type="checkbox" data-roundups> <span></span></label>
+      <section aria-label="Related" class="related" id="related"></section>
+    </div>
     <section class="videos" aria-labelledby="profile-videos-title">
       <div class="videos-head">
         <h2 id="profile-videos-title">Videos</h2>
@@ -735,6 +760,7 @@ const state = {
   tab: "diseases",
   metric: "views",
   shown: PAGE_SIZE,
+  roundups: false,   // include news roundups in "Most watched" and "Related"
   profile: "",       // entity id when a profile page is open
   profileSort: "newest",
   profileShown: PAGE_SIZE,
@@ -771,6 +797,8 @@ const elements = {
   profileMore: document.getElementById("profile-more"),
   profileSort: document.getElementById("profile-sort"),
   toast: document.getElementById("toast"),
+  roundupToggle: document.getElementById("roundup-toggle"),
+  profileRoundupToggle: document.getElementById("profile-roundup-toggle"),
 };
 
 // ---------- formatting ----------
@@ -828,6 +856,7 @@ function readUrl() {
   state.sort = params.get("sort") || "newest";
   state.tab = TYPE_BY_KEY[params.get("tab")] ? params.get("tab") : "diseases";
   state.metric = params.get("rank") === "videos" ? "videos" : "views";
+  state.roundups = params.get("nr") === "1";
   const profile = currentId(params.get("p") || "");
   if (profile !== state.profile) { state.profileShown = PAGE_SIZE; state.profileSort = "newest"; }
   state.profile = entityById.has(profile) ? profile : "";
@@ -835,7 +864,7 @@ function readUrl() {
 
 function writeUrl() {
   if (state.profile) {
-    history.replaceState(null, "", "#p=" + state.profile);
+    history.replaceState(null, "", "#p=" + state.profile + (state.roundups ? "&nr=1" : ""));
     return;
   }
   const params = new URLSearchParams();
@@ -846,6 +875,7 @@ function writeUrl() {
   if (state.sort !== "newest") params.set("sort", state.sort);
   if (state.tab !== "diseases") params.set("tab", state.tab);
   if (state.metric !== "views") params.set("rank", state.metric);
+  if (state.roundups) params.set("nr", "1");
   const hash = params.toString();
   history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
 }
@@ -931,10 +961,25 @@ function renderTabs() {
   }
 }
 
+// News roundups cover several unrelated stories, so by default they don't count toward rankings or "related"
+function countsForRelations(video) {
+  return state.roundups || !video.nr;
+}
+
+function renderRoundupToggle(toggle, videos) {
+  let roundupCount = 0;
+  for (const video of videos) roundupCount += video.nr;
+  toggle.hidden = roundupCount === 0;
+  toggle.querySelector("input").checked = state.roundups;
+  toggle.querySelector("span").textContent = "Include " + plural(roundupCount, "news roundup") + " (episodes covering several unrelated stories)";
+}
+
 function renderBars(videos) {
   // Total views and video count per entity of the chosen type, within the current slice
+  renderRoundupToggle(elements.roundupToggle, videos);
   const totals = new Map();
   for (const video of videos) {
+    if (!countsForRelations(video)) continue;
     for (const id of video.e) {
       const entity = entityById.get(id);
       if (!entity || entity.t !== state.tab || state.entities.includes(id)) continue;
@@ -1009,6 +1054,7 @@ function videoRowsHtml(videos, tagMode) {
     }
     const meta = [formatDate(video.d), plural(video.vw, "view")];
     if (video.pl.length) meta.push(escapeHtml(video.pl[0].replace(/\s*\|\s*Rare Discussions?$/, "")));
+    if (video.nr) meta.push('<span class="roundup-badge">News roundup</span>');
     html += '<li class="video">'
       + '<a class="thumb" href="' + url + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
       + (video.th ? '<img loading="lazy" src="' + escapeHtml(video.th) + '" alt="">' : "")
@@ -1208,8 +1254,10 @@ function renderCoverage(videos, first, last) {
 
 // Names that appear in the same videos, grouped by type
 function renderRelated(videos, entity) {
+  renderRoundupToggle(elements.profileRoundupToggle, videos);
   const counts = new Map();
   for (const video of videos) {
+    if (!countsForRelations(video)) continue;
     for (const id of video.e) {
       if (id === entity.id) continue;
       counts.set(id, (counts.get(id) || 0) + 1);
@@ -1410,6 +1458,8 @@ document.addEventListener("click", function (event) {
   if (event.target.closest("[data-clear]")) { clearAll(); return; }
   const tab = event.target.closest("[data-tab]");
   if (tab) { state.tab = tab.dataset.tab; render(); return; }
+  const roundups = event.target.closest("[data-roundups]");
+  if (roundups) { state.roundups = roundups.checked; render(); return; }
   const metric = event.target.closest("[data-metric]");
   if (metric) { state.metric = metric.dataset.metric; render(); return; }
 });
