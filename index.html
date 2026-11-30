@@ -442,6 +442,134 @@ main {
 .tooltip[hidden] { display: none; }
 .tooltip strong { display: block; font-weight: 600; }
 
+/* Profile strip (library) */
+.profile-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: -8px;
+}
+.profile-strip[hidden] { display: none; }
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.profile-link:hover { border-color: var(--crimson); }
+.profile-link strong { font-weight: 600; }
+.profile-link .go { color: var(--crimson-ink); font-weight: 500; }
+
+/* Profile view */
+.profile-head {
+  background: var(--plane);
+  border-bottom: 1px solid var(--line);
+}
+.profile-head-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+.back {
+  display: inline-block;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.back:hover { color: var(--crimson-ink); text-decoration: underline; }
+.profile-kind { color: var(--crimson-ink); font-weight: 600; font-size: 14px; margin: 0 0 2px; }
+.profile-title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.profile-head h1 {
+  margin: 0;
+  font-size: clamp(30px, 4.6vw, 48px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  overflow-wrap: anywhere;
+}
+.aka { color: var(--ink-2); margin: 8px 0 0; max-width: 70ch; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  background: var(--page);
+}
+.button:hover { border-color: var(--ink); }
+.button.primary { background: var(--crimson); border-color: var(--crimson); color: #ffffff; }
+.button.primary:hover { filter: brightness(1.08); }
+.profile-stats { display: flex; flex-wrap: wrap; gap: 8px 36px; margin-top: 24px; }
+.profile-stats .figure { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.profile-stats .figure-label { color: var(--ink-2); font-size: 14px; margin-left: 6px; }
+.profile-body {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.profile-body h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+.profile-body .hint { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+.coverage { margin-bottom: 40px; }
+.coverage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.coverage .axis-text { fill: var(--ink-2); font-size: 12px; font-family: inherit; }
+.coverage .grid { stroke: var(--line); stroke-width: 1; }
+.coverage .baseline { stroke: var(--line-strong); stroke-width: 1; }
+.coverage .col { fill: var(--bar); }
+.coverage .hit { fill: transparent; cursor: default; }
+.coverage .hit:hover + .col, .coverage .col.is-hover { filter: brightness(1.15); }
+.related {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px 36px;
+  margin-bottom: 44px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.related[hidden] { display: none; }
+.related h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.related ol { list-style: none; margin: 0; padding: 0; }
+.related li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.related li a:hover { background: var(--chip); }
+.related li a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.related .count { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.related .none { color: var(--ink-3); font-size: 14px; }
+a.tag { text-decoration: none; display: inline-block; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--page);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 40;
+}
+.toast[hidden] { display: none; }
+
 footer {
   max-width: 1240px;
   margin: 0 auto;
@@ -458,7 +586,7 @@ main > *, .video > div { min-width: 0; }
   .panel { position: static; }
 }
 @media (max-width: 560px) {
-  .brand-inner, .search-inner, main, footer { padding-left: 16px; padding-right: 16px; }
+  .brand-inner, .search-inner, main, footer, .profile-head-inner, .profile-body { padding-left: 16px; padding-right: 16px; }
   .brand-inner img { height: 32px; }
   .brand-note { display: none; }
   .search-inner { padding-top: 28px; }
@@ -482,6 +610,7 @@ main > *, .video > div { min-width: 0; }
   </div>
 </header>
 
+<div id="library-view">
 <section class="search-hero">
   <div class="search-inner">
     <h1>Find any CheckRare video</h1>
@@ -515,6 +644,7 @@ main > *, .video > div { min-width: 0; }
 
 <main>
   <div class="summary" id="summary" aria-live="polite"></div>
+  <div class="profile-strip" id="profile-strip" hidden></div>
 
   <aside class="panel" aria-labelledby="panel-title">
     <h2 id="panel-title">Most watched</h2>
@@ -543,9 +673,40 @@ main > *, .video > div { min-width: 0; }
     <button class="more" id="more" type="button" hidden>Show more videos</button>
   </section>
 </main>
+</div>
+
+<div id="profile-view" hidden>
+  <section class="profile-head">
+    <div class="profile-head-inner" id="profile-head"></div>
+  </section>
+  <div class="profile-body">
+    <section class="coverage" aria-labelledby="coverage-title">
+      <h2 id="coverage-title">Coverage over time</h2>
+      <p class="hint" id="coverage-hint"></p>
+      <div id="coverage-chart"></div>
+    </section>
+    <section aria-label="Related" class="related" id="related"></section>
+    <section class="videos" aria-labelledby="profile-videos-title">
+      <div class="videos-head">
+        <h2 id="profile-videos-title">Videos</h2>
+        <div class="select-wrap">
+          <label for="profile-sort" class="visually-hidden">Sort videos</label>
+          <select id="profile-sort">
+            <option value="newest">Newest first</option>
+            <option value="views">Most viewed</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+      </div>
+      <ul class="video-list" id="profile-list"></ul>
+      <button class="more" id="profile-more" type="button" hidden>Show more videos</button>
+    </section>
+  </div>
+</div>
 
 <footer id="footer"></footer>
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 "use strict";
@@ -574,6 +735,9 @@ const state = {
   tab: "diseases",
   metric: "views",
   shown: PAGE_SIZE,
+  profile: "",       // entity id when a profile page is open
+  profileSort: "newest",
+  profileShown: PAGE_SIZE,
 };
 
 let data = null;
@@ -596,6 +760,17 @@ const elements = {
   tooltip: document.getElementById("tooltip"),
   footer: document.getElementById("footer"),
   updated: document.getElementById("updated-note"),
+  libraryView: document.getElementById("library-view"),
+  profileView: document.getElementById("profile-view"),
+  profileStrip: document.getElementById("profile-strip"),
+  profileHead: document.getElementById("profile-head"),
+  coverageHint: document.getElementById("coverage-hint"),
+  coverageChart: document.getElementById("coverage-chart"),
+  related: document.getElementById("related"),
+  profileList: document.getElementById("profile-list"),
+  profileMore: document.getElementById("profile-more"),
+  profileSort: document.getElementById("profile-sort"),
+  toast: document.getElementById("toast"),
 };
 
 // ---------- formatting ----------
@@ -648,9 +823,16 @@ function readUrl() {
   state.sort = params.get("sort") || "newest";
   state.tab = TYPE_BY_KEY[params.get("tab")] ? params.get("tab") : "diseases";
   state.metric = params.get("rank") === "videos" ? "videos" : "views";
+  const profile = params.get("p") || "";
+  if (profile !== state.profile) { state.profileShown = PAGE_SIZE; state.profileSort = "newest"; }
+  state.profile = entityById.has(profile) ? profile : "";
 }
 
 function writeUrl() {
+  if (state.profile) {
+    history.replaceState(null, "", "#p=" + state.profile);
+    return;
+  }
   const params = new URLSearchParams();
   if (state.entities.length) params.set("f", state.entities.join(","));
   if (state.text) params.set("q", state.text);
@@ -789,9 +971,17 @@ function renderVideos(videos) {
     elements.more.hidden = true;
     return;
   }
-  let html = "";
   const shown = videos.slice(0, state.shown);
-  for (const video of shown) {
+  elements.list.innerHTML = videoRowsHtml(shown, "filter");
+  const remaining = videos.length - shown.length;
+  elements.more.hidden = remaining <= 0;
+  elements.more.textContent = "Show " + Math.min(PAGE_SIZE, remaining) + " more of " + remaining.toLocaleString();
+}
+
+// Video rows; tags either add a filter (library) or open that name's profile (profile page)
+function videoRowsHtml(videos, tagMode) {
+  let html = "";
+  for (const video of videos) {
     const url = "https://www.youtube.com/watch?v=" + video.id;
     // People first, then diseases, drugs, trials, organizations
     const tags = [];
@@ -805,7 +995,12 @@ function renderVideos(videos) {
     for (const entity of tags) {
       const active = state.entities.includes(entity.id) ? " is-active" : "";
       const person = entity.t === "people" ? " is-person" : "";
-      tagHtml += '<button type="button" class="tag' + active + person + '" data-add="' + entity.id + '" title="' + TYPE_BY_KEY[entity.t].one + '">' + escapeHtml(displayName(entity)) + '</button>';
+      if (tagMode === "profile") {
+        if (entity.id === state.profile) continue;
+        tagHtml += '<a class="tag' + person + '" href="#p=' + entity.id + '" title="' + TYPE_BY_KEY[entity.t].one + ' profile">' + escapeHtml(displayName(entity)) + '</a>';
+      } else {
+        tagHtml += '<button type="button" class="tag' + active + person + '" data-add="' + entity.id + '" title="' + TYPE_BY_KEY[entity.t].one + '">' + escapeHtml(displayName(entity)) + '</button>';
+      }
     }
     const meta = [formatDate(video.d), plural(video.vw, "view")];
     if (video.pl.length) meta.push(escapeHtml(video.pl[0].replace(/\s*\|\s*Rare Discussions?$/, "")));
@@ -819,13 +1014,243 @@ function renderVideos(videos) {
       + (tagHtml ? '<div class="tags">' + tagHtml + '</div>' : '<p class="not-tagged">Not tagged yet</p>')
       + '</div></li>';
   }
-  elements.list.innerHTML = html;
-  const remaining = videos.length - shown.length;
-  elements.more.hidden = remaining <= 0;
-  elements.more.textContent = "Show " + Math.min(PAGE_SIZE, remaining) + " more of " + remaining.toLocaleString();
+  return html;
 }
 
+function renderProfileStrip() {
+  if (!state.entities.length) {
+    elements.profileStrip.hidden = true;
+    return;
+  }
+  let html = "";
+  for (const id of state.entities) {
+    const entity = entityById.get(id);
+    html += '<a class="profile-link" href="#p=' + id + '"><span>' + TYPE_BY_KEY[entity.t].one + ' profile:</span> <strong>'
+      + escapeHtml(displayName(entity)) + '</strong> <span class="go">Open</span></a>';
+  }
+  elements.profileStrip.innerHTML = html;
+  elements.profileStrip.hidden = false;
+}
+
+function profileVideos() {
+  const result = [];
+  for (const video of data.videos) {
+    if (video.e.includes(state.profile)) result.push(video);
+  }
+  if (state.profileSort === "views") result.sort(function (a, b) { return b.vw - a.vw; });
+  if (state.profileSort === "oldest") result.sort(function (a, b) { return a.d.localeCompare(b.d); });
+  return result;
+}
+
+function renderProfile() {
+  const entity = entityById.get(state.profile);
+  const videos = profileVideos();
+  const type = TYPE_BY_KEY[entity.t];
+  document.title = displayName(entity) + " | CheckRare Video Library";
+
+  // Totals
+  let views = 0;
+  let first = null;
+  let last = null;
+  const people = new Set();
+  for (const video of videos) {
+    views += video.vw;
+    if (!first || video.d < first) first = video.d;
+    if (!last || video.d > last) last = video.d;
+    for (const id of video.e) {
+      if (id[0] === "P" && id !== state.profile) people.add(id);
+    }
+  }
+  // Spellings other than the display name (ignoring case)
+  const otherSpellings = [];
+  for (const variant of entity.v) {
+    if (variant.toLowerCase() !== entity.n.toLowerCase() && !otherSpellings.includes(variant)) otherSpellings.push(variant);
+  }
+  const aka = otherSpellings.length ? '<p class="aka">Also written as ' + escapeHtml(otherSpellings.join(", ")) + '</p>' : "";
+  let stats = '<span><span class="figure">' + videos.length.toLocaleString() + '</span><span class="figure-label">' + (videos.length === 1 ? "video" : "videos") + '</span></span>'
+    + '<span><span class="figure">' + compactNumber(views) + '</span><span class="figure-label">views</span></span>';
+  if (entity.t !== "people") {
+    stats += '<span><span class="figure">' + people.size.toLocaleString() + '</span><span class="figure-label">' + (people.size === 1 ? "expert" : "experts") + '</span></span>';
+  }
+  if (last) {
+    stats += '<span><span class="figure">' + formatMonth(last) + '</span><span class="figure-label">latest video</span></span>';
+  }
+  elements.profileHead.innerHTML =
+    '<a class="back" href="#' + escapeHtml(lastLibraryHash) + '">Back to videos</a>'
+    + '<p class="profile-kind">' + type.one + '</p>'
+    + '<div class="profile-title-row"><h1>' + escapeHtml(displayName(entity)) + '</h1>'
+    + '<div class="profile-actions">'
+    + '<button type="button" class="button" data-copy="1">Copy link</button>'
+    + '<a class="button primary" href="#f=' + entity.id + '">Filter the library</a>'
+    + '</div></div>' + aka
+    + '<div class="profile-stats">' + stats + '</div>';
+
+  renderCoverage(videos, first, last);
+  renderRelated(videos, entity);
+
+  elements.profileSort.value = state.profileSort;
+  const shown = videos.slice(0, state.profileShown);
+  elements.profileList.innerHTML = videoRowsHtml(shown, "profile");
+  const remaining = videos.length - shown.length;
+  elements.profileMore.hidden = remaining <= 0;
+  elements.profileMore.textContent = "Show " + Math.min(PAGE_SIZE, remaining) + " more of " + remaining.toLocaleString();
+}
+
+function formatMonth(yyyymmdd) {
+  const date = new Date(yyyymmdd.slice(0, 4) + "-" + yyyymmdd.slice(4, 6) + "-15T12:00:00");
+  return date.toLocaleDateString(undefined, { year: "numeric", month: "short" });
+}
+
+// Videos per quarter (or per month when coverage spans under 2 years), as SVG columns
+function renderCoverage(videos, first, last) {
+  if (!videos.length) {
+    elements.coverageChart.innerHTML = "";
+    elements.coverageHint.textContent = "No videos yet.";
+    return;
+  }
+  const firstYear = Number(first.slice(0, 4));
+  const firstMonth = Number(first.slice(4, 6));
+  const lastYear = Number(last.slice(0, 4));
+  const lastMonth = Number(last.slice(4, 6));
+  const spanMonths = (lastYear - firstYear) * 12 + (lastMonth - firstMonth) + 1;
+  const monthly = spanMonths < 24;
+  const step = monthly ? 1 : 3;
+
+  // Build every bin from first to last, so gaps show as gaps
+  const bins = [];
+  let year = firstYear;
+  let month = monthly ? firstMonth : Math.floor((firstMonth - 1) / 3) * 3 + 1;
+  while (year < lastYear || (year === lastYear && month <= lastMonth)) {
+    bins.push({ year: year, month: month, count: 0, views: 0 });
+    month += step;
+    if (month > 12) { month -= 12; year += 1; }
+  }
+  for (const video of videos) {
+    const videoYear = Number(video.d.slice(0, 4));
+    const videoMonth = Number(video.d.slice(4, 6));
+    const index = (videoYear - bins[0].year) * (12 / step) + Math.floor((videoMonth - bins[0].month) / step);
+    if (bins[index]) { bins[index].count += 1; bins[index].views += video.vw; }
+  }
+
+  let maxCount = 1;
+  for (const bin of bins) maxCount = Math.max(maxCount, bin.count);
+  // Whole-number gridlines: 1, 2, 5 or 10 apart, about four of them
+  let tickStep = 1;
+  for (const candidate of [1, 2, 5, 10, 20, 50]) {
+    if (maxCount / candidate <= 4) { tickStep = candidate; break; }
+  }
+  maxCount = Math.ceil(maxCount / tickStep) * tickStep;
+  const width = Math.max(320, elements.coverageChart.clientWidth || 800);
+  const height = 180;
+  const left = 28;
+  const bottom = 24;
+  const top = 8;
+  const plotWidth = width - left;
+  const plotHeight = height - bottom - top;
+  const slot = plotWidth / bins.length;
+  const gap = Math.min(2, slot * 0.25);
+  const barWidth = Math.max(1, slot - gap);
+
+  let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Videos per ' + (monthly ? "month" : "quarter") + ', ' + escapeHtml(formatMonth(first)) + ' to ' + escapeHtml(formatMonth(last)) + '">';
+  for (let value = tickStep; value <= maxCount; value += tickStep) {
+    const y = top + plotHeight - (value / maxCount) * plotHeight;
+    svg += '<line class="grid" x1="' + left + '" x2="' + width + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+    svg += '<text class="axis-text" x="' + (left - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end">' + value + '</text>';
+  }
+  svg += '<line class="baseline" x1="' + left + '" x2="' + width + '" y1="' + (top + plotHeight) + '" y2="' + (top + plotHeight) + '"/>';
+  svg += '<text class="axis-text" x="' + (left - 8) + '" y="' + (top + plotHeight + 4) + '" text-anchor="end">0</text>';
+
+  let lastLabelX = -100;
+  bins.forEach(function (bin, index) {
+    const x = left + index * slot + gap / 2;
+    const barHeight = (bin.count / maxCount) * plotHeight;
+    const label = monthly
+      ? new Date(bin.year, bin.month - 1, 15).toLocaleDateString(undefined, { month: "short", year: "numeric" })
+      : "Q" + ((bin.month - 1) / 3 + 1) + " " + bin.year;
+    const tip = label + ": " + plural(bin.count, "video") + (bin.count ? ", " + plural(bin.views, "view") : "");
+    if (bin.count > 0) {
+      // Rounded data end (4px), square at the baseline
+      const r = Math.min(4, barWidth / 2, barHeight);
+      const y0 = top + plotHeight;
+      const y1 = y0 - barHeight;
+      svg += '<path class="col" d="M' + x.toFixed(1) + ',' + y0 + ' V' + (y1 + r).toFixed(1)
+        + ' Q' + x.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x + r).toFixed(1) + ',' + y1.toFixed(1)
+        + ' H' + (x + barWidth - r).toFixed(1)
+        + ' Q' + (x + barWidth).toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x + barWidth).toFixed(1) + ',' + (y1 + r).toFixed(1)
+        + ' V' + y0 + ' Z"/>';
+    }
+    // Full-height hit target, bigger than the mark
+    svg += '<rect class="hit" data-tip="' + escapeHtml(tip) + '" x="' + (left + index * slot).toFixed(1) + '" y="' + top + '" width="' + slot.toFixed(1) + '" height="' + plotHeight + '"/>';
+    // Year labels at the first bin of each year, skipping when crowded
+    const isYearStart = bin.month === 1 || index === 0;
+    const labelX = left + index * slot;
+    if (isYearStart && labelX - lastLabelX > 40) {
+      svg += '<text class="axis-text" x="' + labelX.toFixed(1) + '" y="' + (height - 6) + '">' + bin.year + '</text>';
+      lastLabelX = labelX;
+    }
+  });
+  svg += '</svg>';
+  elements.coverageChart.innerHTML = svg;
+
+  let busiest = bins[0];
+  for (const bin of bins) if (bin.count > busiest.count) busiest = bin;
+  const busiestLabel = monthly
+    ? new Date(busiest.year, busiest.month - 1, 15).toLocaleDateString(undefined, { month: "long", year: "numeric" })
+    : "Q" + ((busiest.month - 1) / 3 + 1) + " " + busiest.year;
+  elements.coverageHint.textContent = "Videos per " + (monthly ? "month" : "quarter") + " since " + formatMonth(first)
+    + ". Busiest: " + busiestLabel + " with " + plural(busiest.count, "video") + ".";
+}
+
+// Names that appear in the same videos, grouped by type
+function renderRelated(videos, entity) {
+  const counts = new Map();
+  for (const video of videos) {
+    for (const id of video.e) {
+      if (id === entity.id) continue;
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+  }
+  const order = ["diseases", "drugs", "people", "trials", "organizations"];
+  const titles = {
+    diseases: entity.t === "diseases" ? "Related diseases" : "Diseases",
+    drugs: entity.t === "drugs" ? "Other drugs mentioned" : "Drugs discussed",
+    people: entity.t === "people" ? "Appeared with" : "Experts featured",
+    trials: "Clinical trials",
+    organizations: "Organizations",
+  };
+  let html = "";
+  for (const key of order) {
+    const items = [];
+    for (const [id, count] of counts) {
+      const other = entityById.get(id);
+      if (other && other.t === key) items.push({ entity: other, count: count });
+    }
+    items.sort(function (a, b) { return b.count - a.count || a.entity.n.localeCompare(b.entity.n); });
+    let list = "";
+    for (const item of items.slice(0, 8)) {
+      list += '<li><a href="#p=' + item.entity.id + '"><span>' + escapeHtml(displayName(item.entity)) + '</span><span class="count">' + plural(item.count, "video") + '</span></a></li>';
+    }
+    if (!list) continue;
+    html += '<div><h3>' + titles[key] + '</h3><ol>' + list + '</ol></div>';
+  }
+  elements.related.innerHTML = html || '<p class="none">No other names appear in these videos yet.</p>';
+  elements.related.hidden = !html;
+}
+
+// Library view to return to from a profile (keeps its filters)
+let lastLibraryHash = "";
+
 function render() {
+  const inProfile = Boolean(state.profile);
+  elements.libraryView.hidden = inProfile;
+  elements.profileView.hidden = !inProfile;
+  if (inProfile) {
+    renderProfile();
+    writeUrl();
+    return;
+  }
+  document.title = "CheckRare Video Library";
+  renderProfileStrip();
   const videos = filteredVideos();
   renderFilters();
   renderSummary(videos);
@@ -833,6 +1258,7 @@ function render() {
   renderBars(videos);
   renderVideos(videos);
   writeUrl();
+  lastLibraryHash = location.hash.slice(1);
 }
 
 // ---------- actions ----------
@@ -987,7 +1413,57 @@ elements.dateRange.addEventListener("change", function () { state.range = elemen
 elements.playlist.addEventListener("change", function () { state.playlist = elements.playlist.value; state.shown = PAGE_SIZE; render(); });
 elements.sort.addEventListener("change", function () { state.sort = elements.sort.value; state.shown = PAGE_SIZE; render(); });
 elements.more.addEventListener("click", function () { state.shown += PAGE_SIZE; renderVideos(filteredVideos()); });
-window.addEventListener("hashchange", function () { readUrl(); render(); });
+let previousProfile = "";
+window.addEventListener("hashchange", function () {
+  readUrl();
+  render();
+  // Opening or switching profiles starts at the top of the page
+  if (state.profile !== previousProfile) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (state.profile) elements.profileHead.querySelector("h1").setAttribute("tabindex", "-1");
+  }
+  previousProfile = state.profile;
+});
+elements.profileSort.addEventListener("change", function () { state.profileSort = elements.profileSort.value; state.profileShown = PAGE_SIZE; renderProfile(); });
+elements.profileMore.addEventListener("click", function () { state.profileShown += PAGE_SIZE; renderProfile(); });
+
+// Copy the profile link
+let toastTimer = null;
+function showToast(text) {
+  elements.toast.textContent = text;
+  elements.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { elements.toast.hidden = true; }, 2200);
+}
+document.addEventListener("click", function (event) {
+  if (!event.target.closest("[data-copy]")) return;
+  const link = location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(function () { showToast("Link copied"); }, function () { showToast(link); });
+  } else {
+    showToast(link);
+  }
+});
+
+// Coverage chart tooltip
+elements.coverageChart.addEventListener("pointermove", function (event) {
+  const hit = event.target.closest(".hit");
+  for (const col of elements.coverageChart.querySelectorAll(".col.is-hover")) col.classList.remove("is-hover");
+  if (!hit) { hideTooltip(); return; }
+  const previous = hit.previousElementSibling;
+  if (previous && previous.classList.contains("col")) previous.classList.add("is-hover");
+  elements.tooltip.innerHTML = escapeHtml(hit.dataset.tip);
+  elements.tooltip.hidden = false;
+  const box = elements.tooltip.getBoundingClientRect();
+  elements.tooltip.style.left = Math.min(event.clientX + 14, window.innerWidth - box.width - 8) + "px";
+  elements.tooltip.style.top = Math.min(event.clientY + 14, window.innerHeight - box.height - 8) + "px";
+});
+elements.coverageChart.addEventListener("pointerleave", hideTooltip);
+let resizeTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function () { if (state.profile) renderProfile(); }, 150);
+});
 
 // ---------- bar tooltip (hover and keyboard focus) ----------
 function showTooltip(row, x, y) {
@@ -1049,6 +1525,7 @@ fetch("data.json")
     if (window.innerWidth < 560) elements.search.placeholder = "Disease, drug or person";
 
     readUrl();
+    previousProfile = state.profile;
     render();
   })
   .catch(function (error) {
