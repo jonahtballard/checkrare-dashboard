@@ -814,16 +814,21 @@ function formatDuration(seconds) {
 }
 
 // ---------- URL state ----------
+// Old IDs from earlier merges point to the current one
+function currentId(id) {
+  return (data.redirects && data.redirects[id]) || id;
+}
+
 function readUrl() {
   const params = new URLSearchParams(location.hash.slice(1));
-  state.entities = (params.get("f") || "").split(",").filter(function (id) { return entityById.has(id); });
+  state.entities = (params.get("f") || "").split(",").map(currentId).filter(function (id, index, all) { return entityById.has(id) && all.indexOf(id) === index; });
   state.text = params.get("q") || "";
   state.range = params.get("range") || "all";
   state.playlist = params.get("topic") || "";
   state.sort = params.get("sort") || "newest";
   state.tab = TYPE_BY_KEY[params.get("tab")] ? params.get("tab") : "diseases";
   state.metric = params.get("rank") === "videos" ? "videos" : "views";
-  const profile = params.get("p") || "";
+  const profile = currentId(params.get("p") || "");
   if (profile !== state.profile) { state.profileShown = PAGE_SIZE; state.profileSort = "newest"; }
   state.profile = entityById.has(profile) ? profile : "";
 }
