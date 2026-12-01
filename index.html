@@ -654,10 +654,6 @@ main > *, .video > div { min-width: 0; }
         <label for="date-range" class="visually-hidden">Date range</label>
         <select id="date-range"></select>
       </div>
-      <div class="select-wrap">
-        <label for="playlist" class="visually-hidden">Topic or show</label>
-        <select id="playlist"></select>
-      </div>
       <button class="clear-all" id="clear-all" type="button" hidden>Clear all filters</button>
     </div>
   </div>
@@ -755,7 +751,6 @@ const state = {
   entities: [],      // selected entity ids
   text: "",          // free-text title search
   range: "all",
-  playlist: "",
   sort: "newest",
   tab: "diseases",
   metric: "views",
@@ -775,7 +770,6 @@ const elements = {
   suggestions: document.getElementById("suggestions"),
   activeFilters: document.getElementById("active-filters"),
   dateRange: document.getElementById("date-range"),
-  playlist: document.getElementById("playlist"),
   clearAll: document.getElementById("clear-all"),
   summary: document.getElementById("summary"),
   tabs: document.getElementById("tabs"),
@@ -852,7 +846,6 @@ function readUrl() {
   state.entities = (params.get("f") || "").split(",").map(currentId).filter(function (id, index, all) { return entityById.has(id) && all.indexOf(id) === index; });
   state.text = params.get("q") || "";
   state.range = params.get("range") || "all";
-  state.playlist = params.get("topic") || "";
   state.sort = params.get("sort") || "newest";
   state.tab = TYPE_BY_KEY[params.get("tab")] ? params.get("tab") : "diseases";
   state.metric = params.get("rank") === "videos" ? "videos" : "views";
@@ -871,7 +864,6 @@ function writeUrl() {
   if (state.entities.length) params.set("f", state.entities.join(","));
   if (state.text) params.set("q", state.text);
   if (state.range !== "all") params.set("range", state.range);
-  if (state.playlist) params.set("topic", state.playlist);
   if (state.sort !== "newest") params.set("sort", state.sort);
   if (state.tab !== "diseases") params.set("tab", state.tab);
   if (state.metric !== "views") params.set("rank", state.metric);
@@ -901,7 +893,6 @@ function filteredVideos() {
   for (const video of data.videos) {
     if (startKey && video.d < startKey) continue;
     if (/^\d{4}$/.test(state.range) && video.d.slice(0, 4) !== state.range) continue;
-    if (state.playlist && !video.pl.includes(state.playlist)) continue;
     if (text && !video.ti.toLowerCase().includes(text)) continue;
     let hasAll = true;
     for (const id of state.entities) {
@@ -929,9 +920,8 @@ function renderFilters() {
   }
   elements.activeFilters.innerHTML = html;
   elements.dateRange.value = state.range;
-  elements.playlist.value = state.playlist;
   elements.sort.value = state.sort;
-  const anyFilter = state.entities.length || state.text || state.range !== "all" || state.playlist;
+  const anyFilter = state.entities.length || state.text || state.range !== "all";
   elements.clearAll.hidden = !anyFilter;
 }
 
@@ -1331,7 +1321,6 @@ function clearAll() {
   state.entities = [];
   state.text = "";
   state.range = "all";
-  state.playlist = "";
   state.shown = PAGE_SIZE;
   render();
 }
@@ -1465,7 +1454,6 @@ document.addEventListener("click", function (event) {
 });
 elements.clearAll.addEventListener("click", clearAll);
 elements.dateRange.addEventListener("change", function () { state.range = elements.dateRange.value; state.shown = PAGE_SIZE; render(); });
-elements.playlist.addEventListener("change", function () { state.playlist = elements.playlist.value; state.shown = PAGE_SIZE; render(); });
 elements.sort.addEventListener("change", function () { state.sort = elements.sort.value; state.shown = PAGE_SIZE; render(); });
 elements.more.addEventListener("click", function () { state.shown += PAGE_SIZE; renderVideos(filteredVideos()); });
 let previousProfile = "";
@@ -1565,11 +1553,6 @@ fetch("data.json")
     for (const year of Array.from(years).sort().reverse()) dateHtml += '<option value="' + year + '">' + year + '</option>';
     elements.dateRange.innerHTML = dateHtml;
 
-    let playlistHtml = '<option value="">All topics and shows</option>';
-    for (const name of data.playlists) {
-      playlistHtml += '<option value="' + escapeHtml(name) + '">' + escapeHtml(name.replace(/\s*\|\s*Rare Discussions?$/, "")) + '</option>';
-    }
-    elements.playlist.innerHTML = playlistHtml;
 
     let tagged = 0;
     for (const video of data.videos) if (video.e.length) tagged += 1;
