@@ -516,10 +516,6 @@ main {
   overflow-wrap: anywhere;
 }
 .aka { color: var(--ink-2); margin: 8px 0 0; max-width: 70ch; }
-.outside-ids { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
-.outside-ids a { color: var(--ink); text-decoration: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; background: var(--page); white-space: nowrap; }
-.outside-ids a:hover { border-color: var(--crimson); color: var(--crimson-ink); }
-.outside-ids a:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .button {
   display: inline-flex;
@@ -1087,14 +1083,6 @@ function profileVideos() {
   return result;
 }
 
-const OUTSIDE_SOURCES = {
-  MONDO: { label: "MONDO", url: (code) => "https://monarchinitiative.org/MONDO:" + code },
-  Orphanet: { label: "Orphanet", url: (code) => "https://www.orpha.net/en/disease/detail/" + code },
-  OMIM: { label: "OMIM", url: (code) => "https://omim.org/entry/" + code },
-  RXCUI: { label: "RxNorm", url: (code) => "https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=" + code },
-  NCT: { label: "ClinicalTrials.gov", url: (code) => "https://clinicaltrials.gov/study/NCT" + code },
-};
-
 function renderProfile() {
   const entity = entityById.get(state.profile);
   const videos = profileVideos();
@@ -1119,18 +1107,6 @@ function renderProfile() {
   for (const variant of entity.v) {
     if (variant.toLowerCase() !== entity.n.toLowerCase() && !otherSpellings.includes(variant)) otherSpellings.push(variant);
   }
-  // Standard IDs from public databases (pipeline/link.py); each opens the source's own page
-  const outsideLinks = [];
-  for (const outsideId of entity.x || []) {
-    // "MONDO:0010526", "Orphanet:324", "RXCUI:1747556", or a bare "NCT04490915"
-    const match = /^(NCT)(\d{8})$/.exec(outsideId) || /^([A-Za-z]+):([0-9]+)$/.exec(outsideId);
-    const source = match && OUTSIDE_SOURCES[match[1]];
-    if (source) {
-      const shown = match[1] === "NCT" ? outsideId : match[2];
-      outsideLinks.push('<a href="' + source.url(match[2]) + '" target="_blank" rel="noopener">' + source.label + ' ' + escapeHtml(shown) + '</a>');
-    }
-  }
-  const outsideIds = outsideLinks.length ? '<p class="outside-ids">Also in: ' + outsideLinks.join("") + '</p>' : "";
   const aka = otherSpellings.length ? '<p class="aka">Also written as ' + escapeHtml(otherSpellings.join(", ")) + '</p>' : "";
   let stats = '<span><span class="figure">' + videos.length.toLocaleString() + '</span><span class="figure-label">' + (videos.length === 1 ? "video" : "videos") + '</span></span>'
     + '<span><span class="figure">' + compactNumber(views) + '</span><span class="figure-label">views</span></span>';
@@ -1147,7 +1123,7 @@ function renderProfile() {
     + '<div class="profile-actions">'
     + '<button type="button" class="button" data-copy="1">Copy link</button>'
     + '<a class="button primary" href="#f=' + entity.id + '">Filter the library</a>'
-    + '</div></div>' + aka + outsideIds
+    + '</div></div>' + aka
     + '<div class="profile-stats">' + stats + '</div>';
 
   renderCoverage(videos, first, last);
@@ -1582,8 +1558,7 @@ fetch("data.json")
     for (const video of data.videos) if (video.e.length) tagged += 1;
     elements.updated.innerHTML = "Updated " + formatDate(data.updated.replaceAll("-", "")) + '<br><a href="https://www.youtube.com/@CheckRare" target="_blank" rel="noopener">CheckRare on YouTube</a>';
     elements.footer.textContent = "Names are extracted automatically from video titles and descriptions. "
-      + tagged.toLocaleString() + " of " + data.videos.length.toLocaleString() + " videos are tagged so far. View counts come from YouTube and refresh daily. "
-      + "Standard IDs: diseases from MONDO (CC BY 4.0), drugs from RxNorm (U.S. National Library of Medicine), trials from ClinicalTrials.gov.";
+      + tagged.toLocaleString() + " of " + data.videos.length.toLocaleString() + " videos are tagged so far. View counts come from YouTube and refresh daily.";
 
     if (window.innerWidth < 560) elements.search.placeholder = "Disease, drug or person";
 
