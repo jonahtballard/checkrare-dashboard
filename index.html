@@ -1582,7 +1582,8 @@ fetch("data.json")
     for (const video of data.videos) if (video.e.length) tagged += 1;
     elements.updated.innerHTML = "Updated " + formatDate(data.updated.replaceAll("-", "")) + '<br><a href="https://www.youtube.com/@CheckRare" target="_blank" rel="noopener">CheckRare on YouTube</a>';
     elements.footer.textContent = "Names are extracted automatically from video titles and descriptions. "
-      + tagged.toLocaleString() + " of " + data.videos.length.toLocaleString() + " videos are tagged so far. View counts come from YouTube and refresh daily.";
+      + tagged.toLocaleString() + " of " + data.videos.length.toLocaleString() + " videos are tagged so far. View counts come from YouTube and refresh daily. "
+      + "Standard IDs: diseases from MONDO (CC BY 4.0), drugs from RxNorm (U.S. National Library of Medicine), trials from ClinicalTrials.gov.";
 
     if (window.innerWidth < 560) elements.search.placeholder = "Disease, drug or person";
 
